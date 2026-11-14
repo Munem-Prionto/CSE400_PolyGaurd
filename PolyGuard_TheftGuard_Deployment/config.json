@@ -1,0 +1,19 @@
+{
+  "module": "TheftGuard",
+  "architecture": "ResNet18 + MLP",
+  "checkpoint": "models/theftguard_mlp_best.pt",
+  "backbone": "models/resnet18_backbone.pt",
+  "classes": {
+    "0": "normal",
+    "1": "potential_shoplifting"
+  },
+  "input_frames": 16,
+  "feature_dimension": 512,
+  "window_seconds": 4,
+  "stride_seconds": 2,
+  "review_threshold": 0.5,
+  "test_accuracy": 0.6613,
+  "test_macro_f1": 0.6609,
+  "test_recall": 0.6418,
+  "test_roc_auc": 0.7717
+}

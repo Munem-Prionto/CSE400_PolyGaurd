@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,macro_f1,roc_auc,true_negatives,false_positives,false_negatives,true_positives
+ResNet18 + MLP,0.6612903225806451,0.7049180327868853,0.6417910447761194,0.6609375,0.7716679759099241,39,18,24,43
