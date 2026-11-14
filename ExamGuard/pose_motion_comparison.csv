@@ -1,0 +1,3 @@
+Model,Features,Parameters,Best Epoch,Val Accuracy,Val Macro-F1,Normal Recall
+pose51_cnn,51,16197,5,0.38095238095238093,0.33434343434343433,0.5
+pose85_cnn,85,22725,3,0.5238095238095238,0.46974358974358965,1.0

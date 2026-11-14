@@ -1,0 +1,11 @@
+model,class,precision,recall,f1
+Concatenation,normal,0.4,0.5,0.4444444444444444
+Concatenation,copying,0.8,1.0,0.8888888888888888
+Concatenation,gesture,0.6,0.75,0.6666666666666666
+Concatenation,mobile,1.0,0.25,0.4
+Concatenation,notes,0.8,0.8,0.8
+Confidence-aware,normal,0.3333333333333333,0.5,0.4
+Confidence-aware,copying,1.0,1.0,1.0
+Confidence-aware,gesture,0.6666666666666666,1.0,0.8
+Confidence-aware,mobile,1.0,0.25,0.4
+Confidence-aware,notes,0.75,0.6,0.6666666666666666

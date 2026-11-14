@@ -1,0 +1,6 @@
+Class,Precision,Recall,F1,Support
+normal,0.25,0.25,0.25,4
+copying,1.0,0.4,0.5714285714285714,5
+gesture,0.8,1.0,0.8888888888888888,4
+mobile,0.5,0.5,0.5,4
+notes,0.5,0.75,0.6,4

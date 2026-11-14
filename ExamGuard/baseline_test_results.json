@@ -1,0 +1,17 @@
+{
+  "selected_model": "ResNet18 + 1D-CNN",
+  "test_accuracy": 0.5714,
+  "test_macro_f1": 0.5621,
+  "test_samples": 21,
+  "correct_predictions": 12,
+  "split": "70/15/15",
+  "feature_extractor": "ResNet18 ImageNet pretrained",
+  "frames_per_video": 16,
+  "num_classes": 5,
+  "limitations": [
+    "Small test set",
+    "Potential recording and subject overlap",
+    "Observed overfitting",
+    "No external CCTV validation"
+  ]
+}

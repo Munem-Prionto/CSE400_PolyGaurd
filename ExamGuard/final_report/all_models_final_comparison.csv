@@ -1,0 +1,13 @@
+Model,Checkpoint,Parameters,Best Epoch,Validation Accuracy,Validation Macro-F1,Normal Recall
+ResNet18 + 1D-CNN,resnet18_cnn_best.pt,221701,22,0.7142857142857143,0.6888888888888889,
+FusionNet — Confidence-aware,fusion_confidence_best.pt,252165,14,0.6666666666666666,0.6533333333333333,
+FusionNet — Motion-aware,fusion_motion_best.pt,258693,13,0.6666666666666666,0.6533333333333333,0.5
+FusionNet — Concatenation,fusion_concat_best.pt,252165,15,0.6666666666666666,0.64,
+ResNet18 + MLP,resnet18_mlp_best.pt,164869,17,0.6666666666666666,0.6032323232323232,
+FusionNet — Compact,fusion_compact_best.pt,114821,25,0.6666666666666666,0.5943434343434344,0.5
+Pose CNN — 85 features,pose85_cnn_best.pt,22725,3,0.5238095238095238,0.46974358974358965,1.0
+YOLO Pose + CNN,pose_cnn_best.pt,44677,1,0.5238095238095238,0.4140659340659341,
+YOLO Pose + MLP,pose_mlp_best.pt,15237,9,0.42857142857142855,0.3758241758241758,
+ResNet18 + GRU,resnet18_gru_best.pt,113221,2,0.38095238095238093,0.36779220779220784,
+Pose CNN — 51 features,pose51_cnn_best.pt,16197,5,0.38095238095238093,0.33434343434343433,0.5
+YOLO Pose + GRU,pose_gru_best.pt,24709,5,0.3333333333333333,0.28317460317460313,

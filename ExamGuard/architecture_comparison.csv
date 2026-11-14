@@ -1,0 +1,4 @@
+model,parameters,best_epoch,val_accuracy,val_macro_f1
+ResNet18 + MLP,164869,17,0.6667,0.6032
+ResNet18 + 1D-CNN,221701,22,0.7143,0.6889
+ResNet18 + GRU,113221,2,0.381,0.3678
