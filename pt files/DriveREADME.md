@@ -4,4 +4,4 @@ The trained model weights are stored in Google Drive due to GitHub file size lim
 
 ### Download Model Weights
 
-[📥 Download Trained Model Weights (.pt Files)](https://drive.google.com/drive/folders/1qCSd1Ns50XGuizrmGxHqUH9coiKVXD5y?usp=sharing)
+[📥 Download Trained Model Weights (.pt Files)](https://drive.google.com/drive/folders/1qCSd1Ns50XGUizrmGxHqUH9coiKVXD5y?usp=drive_link)
