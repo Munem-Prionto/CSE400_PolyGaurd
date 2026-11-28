@@ -24,10 +24,10 @@
 
 | Name | Student ID |
 |:---|:---:|
-| Mashrur Bin Morshed | `2023-2-60-110` |
-| Munem Islam Prionto | `2023-2-60-024` |
-| Kazi Marufin Rahman | `2023-2-60-155` |
-| Shreya Chakma | `2023-2-60-035` |
+| Mashrur Bin Morshed | `2023-X-XX-XXX` |
+| Munem Islam Prionto | `2023-X-XX-XXX` |
+| Kazi Marufin Rahman | `2023-X-XX-XXX` |
+| Shreya Chakma | `2023-X-XX-XXX` |
 
 **Supervisor:** Dr. Sarwar Jahan, Associate Professor  
 **Department:** Computer Science and Engineering  
