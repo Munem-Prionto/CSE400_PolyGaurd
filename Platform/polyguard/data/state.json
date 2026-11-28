@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "camera": {},
+  "modules": {
+    "fire": {
+      "name": "Fire Detection",
+      "enabled": false,
+      "conf": 0.5,
+      "alert_classes": null,
+      "zone": [],
+      "cooldown": 15.0,
+      "min_frames": 3,
+      "crop_to_zone": false,
+      "custom_names": null,
+      "imgsz": 0,
+      "rule": "seen",
+      "rule_seconds": 5.0,
+      "rule_count": 3
+    }
+  }
+}

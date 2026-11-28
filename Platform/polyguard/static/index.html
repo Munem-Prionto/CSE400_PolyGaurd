@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyGuard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5z' fill='%232fd6b5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a0e13; --panel: #111820; --panel-2: #17202b; --line: #223040;
+    --text: #e7edf4; --muted: #8a99ab; --on: #2fd6b5; --alert: #ff4b55;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--sans); }
+  button, input { font: inherit; color: inherit; }
+  h1, h2, h3, p { margin: 0; }
+
+  .top { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .brand svg { width: 26px; height: 26px; }
+  .brand h1 { font-size: 17px; letter-spacing: .02em; font-weight: 650; }
+  .brand small { color: var(--muted); font-size: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px;
+          font: 12px var(--mono); color: var(--muted); background: var(--panel); white-space: nowrap; max-width: 100%; }
+  .pill span { overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 700px) { .top { padding: 10px 14px; gap: 8px; } .pill { white-space: normal; border-radius: 14px; } .layout { padding: 12px 14px 24px; } }
+  .row select, .row input[type=number] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; font: inherit; font-size: 12.5px; }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: #5b6877; }
+  .pill.live i { background: var(--on); box-shadow: 0 0 0 3px rgba(47,214,181,.18); }
+  .pill.live { color: var(--text); }
+  .pill.down i { background: var(--alert); }
+  button.pill { cursor: pointer; }
+  button.pill:hover { border-color: #3a4d63; color: var(--text); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; padding: 18px 20px 28px; max-width: 1720px; margin: 0 auto; }
+  @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+  .stage { position: relative; background: #000; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; line-height: 0; }
+  .stage img { width: 100%; height: auto; display: block; min-height: 200px; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .stage.drawing canvas { pointer-events: auto; cursor: crosshair; }
+  .stage.drawing { border-color: var(--zc, var(--on)); }
+  body.has-alert .stage { border-color: var(--alert); box-shadow: 0 0 0 3px rgba(255,75,85,.22); }
+  .drawbar { display: none; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+             padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; }
+  .stage.drawing + .drawbar { display: flex; }
+  .drawbar span { margin-right: auto; }
+
+  .camera { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .camera input { flex: 1 1 320px; min-width: 0; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 13px; }
+  .camera input:focus, .field input:focus { outline: 2px solid var(--on); outline-offset: 1px; border-color: transparent; }
+  .help { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+  .help code { font-family: var(--mono); color: #b9c6d6; }
+
+  .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #3a4d63; }
+  .btn.primary { background: var(--on); border-color: var(--on); color: #04211b; font-weight: 600; }
+  .btn.small { padding: 5px 10px; font-size: 12.5px; }
+  .btn:focus-visible, .switch input:focus-visible + span, .chip:focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
+
+  @media (min-width: 1021px) { .watch { position: sticky; top: 14px; align-self: start; } }
+  .side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .sect-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sect-head h2 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  .mod { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; transition: box-shadow .2s, border-color .2s; }
+  .mod.off { border-left-color: #33414f; }
+  .mod.alerting { border-color: var(--alert); border-left-color: var(--alert); box-shadow: 0 0 0 3px rgba(255,75,85,.18); }
+  .mod header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mod h3 { font-size: 15px; font-weight: 600; }
+  .headright { display: flex; align-items: center; gap: 8px; flex: none; }
+  .headright .btn { padding: 3px 8px; font-size: 12px; color: var(--muted); }
+  .mod-status { color: var(--muted); font: 12px var(--mono); margin-top: 4px; min-height: 17px; overflow-wrap: anywhere; }
+  .mod.alerting .mod-status { color: var(--alert); font-weight: 600; }
+  .mod.failed .mod-status { color: #ff9aa0; }
+  .mod-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: 82px 1fr; gap: 10px; align-items: center; }
+  .row > label, .row > span.lbl { color: var(--muted); font-size: 12.5px; }
+  .range { display: flex; align-items: center; gap: 10px; }
+  .range input { flex: 1; accent-color: var(--c); min-width: 0; }
+  .range output { font: 12px var(--mono); width: 38px; text-align: right; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font-size: 12.5px; }
+  .chip.on { background: var(--c); border-color: var(--c); color: #0a0e13; font-weight: 600; }
+  .zone-ctl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .zone-ctl span { color: var(--muted); font-size: 12.5px; margin-right: auto; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  details .adv { display: grid; gap: 10px; margin-top: 10px; }
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  .field select { padding: 5px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); }
+  .field input[type=number], .field input[type=text] { width: 86px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); }
+  .field input[type=text] { width: 100%; }
+  .missing { margin-top: 10px; }
+
+  .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex: none; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; background: #2a3644; border-radius: 999px; transition: background .15s; }
+  .switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #c9d3de; transition: transform .15s; }
+  .switch input:checked + span { background: var(--c, var(--on)); }
+  .switch input:checked + span::after { transform: translateX(20px); background: #fff; }
+  .switch input:disabled { cursor: not-allowed; }
+  .switch input:disabled + span { opacity: .4; }
+
+  .addform { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; }
+  .addform[hidden] { display: none; }
+
+  .events { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 560px; overflow: auto; }
+  .ev { display: grid; grid-template-columns: 104px 1fr; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 10px; padding: 8px; align-items: center; }
+  .ev img { width: 104px; height: 60px; object-fit: cover; border-radius: 6px; display: block; background: #000; }
+  .ev strong { display: block; font-size: 13.5px; }
+  .ev span, .ev time { display: block; color: var(--muted); font: 12px var(--mono); }
+  .empty { color: var(--muted); font-size: 13px; padding: 14px; border: 1px dashed var(--line); border-radius: 10px; }
+
+  .drop { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(10,14,19,.86); }
+  .drop.show { display: flex; }
+  .drop div { border: 2px dashed var(--on); border-radius: 16px; padding: 38px 54px; text-align: center; font-size: 20px; font-weight: 600; pointer-events: none; }
+  .drop small { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
+  .dropnote { color: var(--muted); font-size: 12.5px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .kind { color: var(--muted); font-size: 12.5px; }
+  .stack { display: grid; gap: 6px; }
+  .stack .line { display: flex; gap: 6px; }
+  .stack input[type=text] { flex: 1; min-width: 0; width: auto; padding: 5px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font-size: 12.5px; }
+  .stack small { color: var(--muted); font-size: 12px; }
+  .danger { color: #ff9aa0; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 8px; max-width: 90vw; z-index: 20; }
+  .toast.err { border-color: var(--alert); }
+  .toast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.6v5.9c0 4.7 3.2 8.4 8 10 4.8-1.6 8-5.3 8-10V5.6l-8-3.1Z" stroke="#2fd6b5" stroke-width="1.6"/><circle cx="12" cy="11.2" r="2.6" stroke="#2fd6b5" stroke-width="1.6"/><circle cx="12" cy="11.2" r=".9" fill="#2fd6b5"/></svg>
+    <div><h1>PolyGuard</h1><small>One camera. Only the intelligence you switch on.</small></div>
+  </div>
+  <span class="pill" id="camPill"><i></i><b id="camText">Connecting</b></span>
+  <span class="pill" id="aiPill" title="How many frames per second the switched-on detectors analyse">AI idle</span>
+  <button class="pill" id="soundBtn" type="button">Sound on</button>
+</header>
+
+<main class="layout">
+  <section class="watch">
+    <div class="stage" id="stage">
+      <img id="video" src="/video" alt="Live camera video with detections">
+      <canvas id="overlay"></canvas>
+    </div>
+    <div class="drawbar">
+      <span id="drawText">Click on the video to place the corners of the zone.</span>
+      <button class="btn small" id="drawUndo" type="button">Undo point</button>
+      <button class="btn small" id="drawCancel" type="button">Cancel</button>
+      <button class="btn small primary" id="drawSave" type="button">Save zone</button>
+    </div>
+    <form class="camera" id="camForm">
+      <input id="camInput" autocomplete="off" spellcheck="false" aria-label="Camera source"
+             placeholder="rtsp://user:password@192.168.1.64:554/...   or   0 for webcam   or   a video file path">
+      <button class="btn primary" type="submit">Connect camera</button>
+      <button class="btn" type="button" id="videoBtn">Use a video file</button>
+      <input type="file" id="videoFile" accept="video/*,.mp4,.avi,.mov,.mkv,.webm" hidden>
+    </form>
+    <p class="help">Camera source can be a CCTV / IP camera address (<code>rtsp://…</code>) or a webcam number (<code>0</code>). For a recorded clip, press <b>Use a video file</b> or drop the video anywhere on this page. Video never leaves this computer.</p>
+  </section>
+
+  <aside class="side">
+    <section>
+      <div class="sect-head"><h2>Detectors</h2><button class="btn small" id="addBtn" type="button">Add detector</button></div>
+      <input type="file" id="addFile" accept=".pt,.pth,.txt" multiple hidden>
+      <p class="dropnote">To add a detector, <b>drop its .pt file anywhere on this page</b> (several at once is fine) or press Add detector. PolyGuard works out what kind of model it is.</p>
+      <div id="mods"></div>
+    </section>
+    <section>
+      <div class="sect-head"><h2>Alerts</h2><button class="btn small" id="clearBtn" type="button">Clear all</button></div>
+      <p class="empty" id="noEvents">No alerts yet. Switch a detector on and anything it catches shows up here with a snapshot.</p>
+      <ul class="events" id="events"></ul>
+    </section>
+  </aside>
+</main>
+<div class="drop" id="drop"><div>Drop to add<small>.pt model files become detectors · a video file becomes the camera</small></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+async function api(path, opts = {}) {
+  if (opts.json !== undefined) {
+    opts.method = opts.method || 'POST';
+    opts.headers = { 'Content-Type': 'application/json' };
+    opts.body = JSON.stringify(opts.json);
+  }
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    let msg = res.statusText;
+    try { const j = await res.json(); msg = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail); } catch (e) {}
+    throw new Error(msg);
+  }
+  return res.json();
+}
+
+let toastTimer;
+function toast(msg, isError) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (isError ? ' err' : ''); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, isError ? 6000 : 2600);
+}
+
+/* ------------------------------------------------------------ detectors */
+const cards = {};   // key -> { root, data, refs }
+
+function patch(key, body) {
+  return api('/api/modules/' + encodeURIComponent(key), { json: body })
+    .then(d => { updateCard(d); return d; })
+    .catch(e => { toast(e.message, true); pollState(); });
+}
+
+function uploadFor(key, file, name) {
+  const fd = new FormData();
+  fd.append('file', file); fd.append('key', key || ''); fd.append('name', name || '');
+  toast('Uploading ' + file.name + '…');
+  return api('/api/upload', { method: 'POST', body: fd })
+    .then(d => { toast('Added: ' + d.name); pollState(); return d; })
+    .catch(e => toast(e.message, true));
+}
+
+function buildCard(m) {
+  const root = el('article', 'mod');
+  root.style.setProperty('--c', m.color);
+
+  const head = el('header');
+  const title = el('h3', null, m.name);
+  const sw = el('label', 'switch');
+  const toggle = el('input'); toggle.type = 'checkbox'; toggle.setAttribute('aria-label', 'Turn ' + m.name + ' on or off');
+  sw.append(toggle, el('span'));
+  const gear = el('button', 'btn small', 'Settings'); gear.type = 'button'; gear.setAttribute('aria-expanded', 'false');
+  const right = el('div', 'headright'); right.append(gear, sw);
+  head.append(title, right);
+
+  const status = el('p', 'mod-status');
+
+  const missing = el('div', 'missing');
+  const upBtn = el('button', 'btn small', 'Upload .pt file'); upBtn.type = 'button';
+  const upInput = el('input'); upInput.type = 'file'; upInput.accept = '.pt'; upInput.hidden = true;
+  missing.append(upBtn, upInput);
+
+  const body = el('div', 'mod-body');
+
+  const rConf = el('div', 'row'); rConf.append(el('span', 'lbl', 'Confidence'));
+  const range = el('div', 'range');
+  const conf = el('input'); conf.type = 'range'; conf.min = 10; conf.max = 95; conf.step = 5; conf.setAttribute('aria-label', 'Minimum confidence');
+  const confOut = el('output');
+  range.append(conf, confOut); rConf.append(range);
+
+  const rCls = el('div', 'row'); rCls.append(el('span', 'lbl', 'Detect'));
+  const chips = el('div', 'chips'); rCls.append(chips);
+
+  const rRule = el('div', 'row'); rRule.append(el('span', 'lbl', 'Alert when'));
+  const ruleBox = el('div', 'zone-ctl');
+  const ruleSel = el('select'); ruleSel.setAttribute('aria-label', 'When to alert');
+  [['seen', 'it is seen'], ['stays', 'it stays for...'], ['count', 'at least this many...']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; ruleSel.append(o); });
+  const ruleNum = el('input'); ruleNum.type = 'number'; ruleNum.style.width = '70px';
+  const ruleUnit = el('span', 'small');
+  ruleBox.append(ruleSel, ruleNum, ruleUnit); rRule.append(ruleBox);
+
+  const rZone = el('div', 'row'); rZone.append(el('span', 'lbl', 'Zone'));
+  const zc = el('div', 'zone-ctl');
+  const zInfo = el('span');
+  const zDraw = el('button', 'btn small', 'Draw zone'); zDraw.type = 'button';
+  const zClear = el('button', 'btn small', 'Clear'); zClear.type = 'button';
+  zc.append(zInfo, zDraw, zClear); rZone.append(zc);
+
+  const adv = el('details'); adv.append(el('summary', null, 'Advanced'));
+  const advBox = el('div', 'adv');
+  const fHold = el('label', 'field'); fHold.append(el('span', null, 'Frames a detection must persist'));
+  const hold = el('input'); hold.type = 'number'; hold.min = 1; hold.max = 60; fHold.append(hold);
+  const fCool = el('label', 'field'); fCool.append(el('span', null, 'Seconds between alerts'));
+  const cool = el('input'); cool.type = 'number'; cool.min = 0; cool.max = 3600; fCool.append(cool);
+  const fDwell = el('label', 'field'); const fDwellText = el('span', null, 'Seconds inside the zone before the alert'); fDwell.append(fDwellText);
+  const dwell = el('input'); dwell.type = 'number'; dwell.min = 0; dwell.max = 600; dwell.step = 0.5; fDwell.append(dwell);
+  const fPoint = el('label', 'field'); fPoint.append(el('span', null, 'Part of the body that must be inside'));
+  const point = el('select'); [['center', 'Centre'], ['bottom', 'Feet']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; point.append(o); });
+  fPoint.append(point);
+  const fCrop = el('label', 'field'); fCrop.append(el('span', null, 'Analyse only the zone area (faster)'));
+  const crop = el('input'); crop.type = 'checkbox'; fCrop.append(crop);
+  const fModel = el('div', 'field'); const modelName = el('span');
+  const replace = el('button', 'btn small', 'Replace model'); replace.type = 'button';
+  fModel.append(modelName, replace);
+
+  const fName = el('div', 'stack'); fName.append(el('small', null, 'Detector name'));
+  const nameLine = el('div', 'line'); const nameIn = el('input'); nameIn.type = 'text'; nameIn.maxLength = 60; nameIn.setAttribute('aria-label', 'Detector name');
+  const nameSave = el('button', 'btn small', 'Rename'); nameSave.type = 'button';
+  nameLine.append(nameIn, nameSave); fName.append(nameLine);
+
+  const fNames = el('div', 'stack'); const namesHelp = el('small', null, 'Class names, in the model\'s output order, separated by commas');
+  const namesLine = el('div', 'line'); const namesIn = el('input'); namesIn.type = 'text'; namesIn.setAttribute('aria-label', 'Class names');
+  const namesSave = el('button', 'btn small', 'Save'); namesSave.type = 'button';
+  const namesSwap = el('button', 'btn small', 'Swap'); namesSwap.type = 'button'; namesSwap.title = 'Use this if alerts come on the wrong class';
+  namesLine.append(namesIn, namesSave, namesSwap); fNames.append(namesHelp, namesLine);
+
+  const fSize = el('label', 'field'); fSize.append(el('span', null, 'Image size (0 = automatic)'));
+  const sizeIn = el('input'); sizeIn.type = 'number'; sizeIn.min = 0; sizeIn.max = 1920; sizeIn.step = 32; fSize.append(sizeIn);
+
+  const fRemove = el('div', 'field'); const removeMsg = el('span', null, 'Remove this detector');
+  const removeBtn = el('button', 'btn small danger', 'Remove'); removeBtn.type = 'button';
+  const removeNo = el('button', 'btn small', 'Keep'); removeNo.type = 'button'; removeNo.hidden = true;
+  const removeBox = el('span'); removeBox.append(removeNo, document.createTextNode(' '), removeBtn);
+  fRemove.append(removeMsg, removeBox);
+
+  advBox.append(fDwell, fPoint, fHold, fCool, fCrop, fSize, fNames, fName, fModel, fRemove); adv.append(advBox);
+
+  const kind = el('p', 'kind');
+  body.append(kind, rConf, rCls, rRule, rZone, adv);
+  root.append(head, status, missing, body);
+
+  toggle.addEventListener('change', () => patch(m.key, { enabled: toggle.checked }));
+  gear.addEventListener('click', () => { const c = cards[m.key]; c.open = !c.open; gear.setAttribute('aria-expanded', c.open); adv.open = c.open || adv.open; updateCard(c.data); });
+  conf.addEventListener('input', () => { confOut.textContent = conf.value + '%'; });
+  conf.addEventListener('change', () => patch(m.key, { conf: conf.value / 100 }));
+  hold.addEventListener('change', () => patch(m.key, { min_frames: parseInt(hold.value, 10) || 1 }));
+  cool.addEventListener('change', () => patch(m.key, { cooldown: parseFloat(cool.value) || 0 }));
+  crop.addEventListener('change', () => patch(m.key, { crop_to_zone: crop.checked }));
+  zDraw.addEventListener('click', () => startDrawing(m.key));
+  zClear.addEventListener('click', () => patch(m.key, { zone: [] }).then(() => toast('Zone removed')));
+  upBtn.addEventListener('click', () => upInput.click());
+  replace.addEventListener('click', () => upInput.click());
+  upInput.addEventListener('change', () => { if (upInput.files[0]) uploadFor(m.key, upInput.files[0]); upInput.value = ''; });
+  sizeIn.addEventListener('change', () => patch(m.key, { imgsz: parseInt(sizeIn.value, 10) || 0 }));
+  ruleSel.addEventListener('change', () => patch(m.key, { rule: ruleSel.value }));
+  ruleNum.addEventListener('change', () => { const c = cards[m.key].data; patch(m.key, c.rule === 'count' ? { rule_count: parseInt(ruleNum.value, 10) || 1 } : { rule_seconds: parseFloat(ruleNum.value) || 1 }); });
+  dwell.addEventListener('change', () => patch(m.key, { dwell_seconds: parseFloat(dwell.value) || 0 }));
+  point.addEventListener('change', () => patch(m.key, { anchor: point.value }));
+  const saveName = () => { const v = nameIn.value.trim(); if (v) patch(m.key, { name: v }).then(() => toast('Renamed')); };
+  nameSave.addEventListener('click', saveName);
+  nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveName(); } });
+  const saveNames = () => patch(m.key, { custom_names: namesIn.value.split(',').map(x => x.trim()).filter(Boolean) }).then(() => { namesIn.blur(); toast('Class names saved'); });
+  namesSave.addEventListener('click', saveNames);
+  namesIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveNames(); } });
+  namesSwap.addEventListener('click', () => patch(m.key, { custom_names: cards[m.key].data.class_names.slice().reverse() }).then(() => toast('Classes swapped')));
+  removeBtn.addEventListener('click', () => {
+    if (removeNo.hidden) { removeNo.hidden = false; removeBtn.textContent = 'Yes, remove'; removeMsg.textContent = 'Remove ' + cards[m.key].data.name + '?'; return; }
+    api('/api/modules/' + encodeURIComponent(m.key), { method: 'DELETE' })
+      .then(() => { toast('Detector removed. Its file was moved to models/_removed'); pollState(); })
+      .catch(e => toast(e.message, true));
+  });
+  removeNo.addEventListener('click', () => { removeNo.hidden = true; removeBtn.textContent = 'Remove'; removeMsg.textContent = 'Remove this detector'; });
+
+  const card = { root, data: null, classKey: null, open: false,
+    refs: { title, toggle, status, missing, body, conf, confOut, chips, rCls, zInfo, zDraw, zClear, hold, cool, crop, fCrop, modelName, kind, nameIn, namesIn, namesSwap, fNames, sizeIn, fRemove, gear, dwell, point, fDwell, fDwellText, fPoint, fHold, rRule, ruleSel, ruleNum, ruleUnit } };
+  cards[m.key] = card;
+  $('#mods').append(root);
+  return card;
+}
+
+function statusText(m) {
+  if (m.status === 'missing' || m.status === 'error' || m.status === 'loading') return m.hint;
+  if (!m.enabled) return 'Off · ' + m.weights;
+  if (m.alerting) return 'ALERT · ' + m.count + (m.type === 'zone' ? ' in zone · ' : m.type === 'fall' ? ' people · ' : ' detected · ') + m.infer_ms + ' ms';
+  if (m.hint) return m.hint;
+  return 'Watching · ' + m.count + (m.type === 'zone' ? ' in zone · ' : m.type === 'fall' ? ' people · ' : ' detected · ') + m.infer_ms + ' ms per frame';
+}
+
+function updateCard(m) {
+  const card = cards[m.key] || buildCard(m);
+  const r = card.refs, active = document.activeElement;
+  card.data = m;
+  card.root.classList.toggle('off', !m.enabled);
+  card.root.classList.toggle('alerting', !!m.alerting);
+  card.root.classList.toggle('failed', m.status === 'error');
+  r.title.textContent = m.name;
+  r.status.textContent = statusText(m);
+  r.toggle.checked = m.enabled;
+  r.toggle.disabled = m.status === 'missing';
+  r.missing.hidden = m.status !== 'missing';
+  r.body.hidden = m.status === 'missing' || !(m.enabled || card.open || m.status === 'error');
+  r.gear.hidden = m.status === 'missing' || m.enabled;
+  r.kind.textContent = m.kind ? 'Recognised as: ' + m.kind : '';
+  // r.kind.hidden = !m.kind;
+  r.kind.hidden = true;
+  if (active !== r.nameIn) r.nameIn.value = m.name;
+  if (active !== r.namesIn) r.namesIn.value = m.class_names.join(', ');
+  if (active !== r.sizeIn) r.sizeIn.value = m.imgsz || 0;
+  r.fNames.hidden = !m.names_editable;
+  r.namesSwap.hidden = m.class_names.length !== 2;
+  r.fRemove.hidden = !m.removable;
+  const isZone = m.type === 'zone', isFall = m.type === 'fall';
+  r.fDwell.hidden = !(isZone || isFall); r.fPoint.hidden = !isZone;
+  r.fDwellText.textContent = isFall ? 'Seconds lying down before the fall alert' : 'Seconds inside the zone before the alert';
+  r.fHold.hidden = isZone || isFall; r.rCls.hidden = isZone || isFall || m.class_names.length === 0;
+  if (isZone || isFall) { if (active !== r.dwell) r.dwell.value = m.dwell_seconds; }
+  if (isZone && active !== r.point) r.point.value = m.anchor;
+  const ruleOk = !isZone && !isFall && m.task !== 'classify' && m.status !== 'missing' && m.rule !== undefined;
+  r.rRule.hidden = !ruleOk;
+  if (ruleOk) {
+    if (active !== r.ruleSel) r.ruleSel.value = m.rule;
+    r.ruleNum.hidden = r.ruleUnit.hidden = m.rule === 'seen';
+    r.ruleUnit.textContent = m.rule === 'count' ? 'objects' : 'seconds';
+    if (active !== r.ruleNum) r.ruleNum.value = m.rule === 'count' ? m.rule_count : m.rule_seconds;
+  }
+  if (active !== r.conf) { r.conf.value = Math.round(m.conf * 100); r.confOut.textContent = Math.round(m.conf * 100) + '%'; }
+  if (active !== r.hold) r.hold.value = m.min_frames;
+  if (active !== r.cool) r.cool.value = m.cooldown;
+  r.crop.checked = m.crop_to_zone;
+  r.fCrop.hidden = m.zone.length < 3;
+  r.modelName.textContent = 'File: ' + m.weights;
+  r.zInfo.textContent = m.zone.length >= 3 ? 'Zone set' : (m.require_zone ? 'No zone yet' : 'Whole frame');
+  r.zDraw.textContent = m.zone.length >= 3 ? 'Redraw' : 'Draw zone';
+  r.zClear.hidden = m.zone.length < 3;
+
+  const classKey = m.class_names.join('|') + '#' + m.alert_classes.join('|');
+  if (classKey !== card.classKey) {
+    card.classKey = classKey;
+    r.chips.replaceChildren();
+    m.class_names.forEach(name => {
+      const on = m.alert_classes.includes(name);
+      const c = el('button', 'chip' + (on ? ' on' : ''), name); c.type = 'button'; c.setAttribute('aria-pressed', on);
+      c.addEventListener('click', () => {
+        const cur = cards[m.key].data.alert_classes;
+        const next = cur.includes(name) ? cur.filter(x => x !== name) : cur.concat(name);
+        if (!next.length) { toast('Keep at least one class selected, or switch the detector off'); return; }
+        patch(m.key, { alert_classes: next });
+      });
+      r.chips.append(c);
+    });
+  }
+}
+
+/* ---------------------------------------------------------------- state */
+let serverDown = false, camInputSet = null;
+
+async function pollState() {
+  let s;
+  try { s = await api('/api/state'); }
+  catch (e) {
+    serverDown = true;
+    $('#camPill').className = 'pill down'; $('#camText').textContent = 'PolyGuard is not running';
+    return;
+  }
+  if (serverDown) { serverDown = false; $('#video').src = '/video?t=' + Date.now(); }
+
+  const c = s.camera, pill = $('#camPill');
+  pill.className = 'pill ' + (c.connected ? 'live' : 'down');
+  $('#camText').textContent = c.connected ? `Live · ${c.width}×${c.height} · ${c.fps} fps` : (c.error || 'No signal');
+  const input = $('#camInput');
+  if (document.activeElement !== input && camInputSet !== c.source) { input.value = c.source; camInputSet = c.source; }
+
+  const running = s.modules.filter(m => m.enabled && m.status === 'ready').length;
+  $('#aiPill').textContent = running ? `AI · ${running} on · ${s.inference_fps} fps` : 'AI idle';
+  s.modules.forEach(updateCard);
+  const alive = new Set(s.modules.map(m => m.key));
+  Object.keys(cards).forEach(k => { if (!alive.has(k)) { cards[k].root.remove(); delete cards[k]; } });
+  document.body.classList.toggle('has-alert', s.modules.some(m => m.alerting));
+}
+
+/* --------------------------------------------------------------- camera */
+$('#camForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const source = $('#camInput').value.trim();
+  if (!source) return;
+  api('/api/camera', { json: { source } })
+    .then(() => { camInputSet = null; $('#camInput').blur(); toast('Connecting to camera…'); })
+    .catch(err => toast(err.message, true));
+});
+$('#video').addEventListener('error', () => setTimeout(() => { $('#video').src = '/video?t=' + Date.now(); }, 2000));
+
+/* --------------------------------------------------------- zone drawing */
+let drawing = null;   // { key, pts: [[x, y], ...] } with x, y as 0..1
+const stage = $('#stage'), canvas = $('#overlay'), ctx = canvas.getContext('2d');
+
+function fitCanvas() {
+  const r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  paintZone();
+}
+function paintZone() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!drawing) return;
+  const color = (cards[drawing.key] && cards[drawing.key].data.color) || '#2fd6b5';
+  const P = drawing.pts.map(p => [p[0] * canvas.width, p[1] * canvas.height]);
+  const dpr = window.devicePixelRatio || 1;
+  if (P.length) {
+    ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    if (P.length > 2) ctx.closePath();
+    ctx.globalAlpha = .22; ctx.fillStyle = color; if (P.length > 2) ctx.fill();
+    ctx.globalAlpha = 1; ctx.lineWidth = 2 * dpr; ctx.strokeStyle = color; ctx.stroke();
+    P.forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], 5 * dpr, 0, 6.3); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = color; ctx.stroke(); });
+  }
+  $('#drawText').textContent = 'Zone for ' + cards[drawing.key].data.name + ': click on the video to place corners (' + P.length + ' placed, 3 or more needed).';
+}
+function startDrawing(key) {
+  drawing = { key, pts: [] };
+  stage.classList.add('drawing'); stage.style.setProperty('--zc', cards[key].data.color);
+  fitCanvas(); stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function stopDrawing() { drawing = null; stage.classList.remove('drawing'); paintZone(); }
+
+canvas.addEventListener('click', e => {
+  if (!drawing) return;
+  const r = canvas.getBoundingClientRect();
+  drawing.pts.push([+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]);
+  paintZone();
+});
+$('#drawUndo').addEventListener('click', () => { if (drawing) { drawing.pts.pop(); paintZone(); } });
+$('#drawCancel').addEventListener('click', stopDrawing);
+$('#drawSave').addEventListener('click', () => {
+  if (!drawing) return;
+  if (drawing.pts.length < 3) { toast('Place at least 3 corners first', true); return; }
+  const { key, pts } = drawing;
+  patch(key, { zone: pts }).then(d => { if (d) { toast('Zone saved'); stopDrawing(); } });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawing) stopDrawing(); });
+window.addEventListener('resize', () => { if (drawing) fitCanvas(); });
+
+/* ------------------------------------------- add models / videos by file */
+const VIDEO_EXT = ['mp4', 'avi', 'mov', 'mkv', 'webm', 'm4v', 'wmv'];
+const extOf = f => (f.name.split('.').pop() || '').toLowerCase();
+
+function uploadVideo(file) {
+  const fd = new FormData(); fd.append('file', file);
+  toast('Loading video ' + file.name + '…');
+  return api('/api/video', { method: 'POST', body: fd })
+    .then(() => { camInputSet = null; toast('Playing ' + file.name + ' in a loop'); pollState(); })
+    .catch(e => toast(e.message, true));
+}
+
+async function addFiles(fileList) {
+  const files = Array.from(fileList);
+  const models = files.filter(f => ['pt', 'pth'].includes(extOf(f)));
+  const texts = files.filter(f => extOf(f) === 'txt');
+  const videos = files.filter(f => VIDEO_EXT.includes(extOf(f)));
+  const other = files.filter(f => !models.includes(f) && !texts.includes(f) && !videos.includes(f));
+  for (const f of models) { const d = await uploadFor('', f, ''); if (d) await patch(d.key, { enabled: true }); }
+  for (const f of texts) await uploadFor('', f, '');     // class names for a model of the same name
+  if (videos.length) await uploadVideo(videos[0]);
+  if (other.length) toast('Skipped ' + other.map(f => f.name).join(', ') + ': only .pt models and video files can be added', true);
+}
+
+$('#addBtn').addEventListener('click', () => $('#addFile').click());
+$('#addFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('#videoBtn').addEventListener('click', () => $('#videoFile').click());
+$('#videoFile').addEventListener('change', e => { if (e.target.files[0]) uploadVideo(e.target.files[0]); e.target.value = ''; });
+
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $('#drop').classList.add('show'); });
+window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#drop').classList.remove('show'); });
+window.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragDepth = 0; $('#drop').classList.remove('show');
+  addFiles(e.dataTransfer.files);
+});
+
+/* --------------------------------------------------------------- alerts */
+let lastEventId = 0, firstLoad = true, soundOn = true, audioCtx = null;
+try { soundOn = localStorage.getItem('polyguard-sound') !== 'off'; } catch (e) {}
+function showSound() { $('#soundBtn').textContent = soundOn ? 'Sound on' : 'Sound off'; }
+showSound();
+$('#soundBtn').addEventListener('click', () => {
+  soundOn = !soundOn; showSound();
+  try { localStorage.setItem('polyguard-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  if (soundOn) beep();
+});
+function beep() {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .22].forEach(t => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(.18, audioCtx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + t + .18);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + .2);
+    });
+  } catch (e) {}
+}
+
+function eventItem(ev) {
+  const li = el('li', 'ev'); li.style.setProperty('--c', ev.color || '#3aa0ff');
+  if (ev.snapshot) {
+    const a = el('a'); a.href = '/snapshots/' + encodeURIComponent(ev.snapshot); a.target = '_blank'; a.rel = 'noopener';
+    const img = el('img'); img.src = a.href; img.loading = 'lazy'; img.alt = 'Snapshot of ' + ev.module_name + ' alert';
+    a.append(img); li.append(a);
+  } else li.append(el('div'));
+  const box = el('div');
+  box.append(el('strong', null, ev.module_name), el('span', null, ev.label + ' · ' + Math.round(ev.conf * 100) + '%'), el('time', null, ev.time));
+  li.append(box);
+  return li;
+}
+
+async function pollEvents() {
+  let items;
+  try { items = await api('/api/events?after=' + lastEventId); } catch (e) { return; }
+  if (!items.length) { firstLoad = false; return; }
+  const list = $('#events');
+  items.forEach(ev => { list.prepend(eventItem(ev)); lastEventId = Math.max(lastEventId, ev.id); });
+  while (list.children.length > 80) list.lastChild.remove();
+  $('#noEvents').hidden = true;
+  if (!firstLoad) { beep(); document.title = '(' + items.length + ') Alert · PolyGuard'; setTimeout(() => { document.title = 'PolyGuard'; }, 8000); }
+  firstLoad = false;
+}
+$('#clearBtn').addEventListener('click', () => {
+  if (!$('#events').children.length) return;
+  api('/api/events', { method: 'DELETE' }).then(() => { $('#events').replaceChildren(); $('#noEvents').hidden = false; toast('Alerts cleared'); })
+    .catch(e => toast(e.message, true));
+});
+
+pollState(); pollEvents();
+setInterval(pollState, 1000);
+setInterval(pollEvents, 1500);
+</script>
+</body>
+</html>

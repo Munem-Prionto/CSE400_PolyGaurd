@@ -1,0 +1,10 @@
+Put model files here, or just drop them onto the dashboard.
+
+Built-in slots (name the file like this and it lands in that slot):
+  fire.pt
+  package.pt
+  violence.pt
+  shoplifting.pt  (or theftguard.pt)
+
+Any other .pt file becomes a new detector named after the file.
+Optional: a .txt with the same name as a model, one class name per line.
