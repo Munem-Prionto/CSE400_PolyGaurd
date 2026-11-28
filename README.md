@@ -24,7 +24,7 @@
 
 | Name | Student ID |
 |:---|:---:|
-| Mashrur Bin Morshed | `2023-X-XX-XXX` |
+| Mashrur Bin Morshed | `2023-2-60-110` |
 | Munem Islam Prionto | `2023-X-XX-XXX` |
 | Kazi Marufin Rahman | `2023-X-XX-XXX` |
 | Shreya Chakma | `2023-X-XX-XXX` |
