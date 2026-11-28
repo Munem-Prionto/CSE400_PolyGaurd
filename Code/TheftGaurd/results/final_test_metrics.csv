@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,macro_f1,roc_auc,ap_normal,ap_shoplifting,classification_map,true_negatives,false_positives,false_negatives,true_positives
+ResNet18 + MLP,0.717741935483871,0.7051282051282052,0.8208955223880597,0.7094074322062269,0.7622414244566641,0.7583085954218423,0.7843121713601653,0.7713103833910038,34,23,12,55

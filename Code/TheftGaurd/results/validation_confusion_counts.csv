@@ -1,0 +1,5 @@
+model,true_negative,false_positive,false_negative,true_positive
+MLP,34,19,11,53
+1D-CNN,37,16,12,52
+GRU,33,20,15,49
+LSTM,38,15,16,48
